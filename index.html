@@ -162,8 +162,8 @@ function drawTicket(percent){
  inkText(ctx,'KUJI',x0+IW*.5,16,IW*.85,17,'#fff9f5',850);
  inkText(ctx,'LUCKY TICKET',x0+IW*.5,39,IW*.85,8,'#28272a',750);
  inkText(ctx,p.grade+'상',x0+IW*.28,IH*.56,IW*.40,55,'#f4f2ed',900);
- inkText(ctx,p.name,x0+IW*.73,IH*.56,IW*.43,20,'#f4f2ed',750);
- inkText(ctx,'무료 가상 쿠지 · 당첨을 축하해요!',x0+IW*.5,IH-15,IW*.86,11,'#fffaf6',750);
+ inkText(ctx,'축하합니다!',x0+IW*.73,IH*.56,IW*.43,23,'#f4f2ed',850);
+ inkText(ctx,'무료 가상 쿠지',x0+IW*.5,IH-15,IW*.86,11,'#fffaf6',750);
  ctx.globalAlpha=.16;ctx.fillStyle=grain;ctx.fillRect(x0,0,IW,IH);ctx.globalAlpha=1;
  if(f<.99){let g=ctx.createLinearGradient(0,0,Math.max(1,Math.min(flapW,33)),0);g.addColorStop(0,'#0009');g.addColorStop(.2,'#fff5');g.addColorStop(.48,'#fff1');g.addColorStop(1,'#fff0');ctx.fillStyle=g;ctx.fillRect(0,0,Math.min(33,flapW),IH)}
  ctx.restore();ctx.restore();
