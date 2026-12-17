@@ -203,7 +203,7 @@ function printBack(ctx,t,grade,num,x0,w=286,h=155,compact=false){
  const ink=ctx.createLinearGradient(x0,0,x0+w,h);ink.addColorStop(0,'#3c313f');ink.addColorStop(.55,'#29232f');ink.addColorStop(1,'#382d39');ctx.fillStyle=ink;ctx.fillRect(x0,0,w,h);
  const band=ctx.createLinearGradient(x0,0,x0+w,h);band.addColorStop(0,t.accent);band.addColorStop(1,t.accent);ctx.fillStyle=band;ctx.fillRect(x0,0,w,32);ctx.fillRect(x0,h-26,w,26);
  ctx.fillStyle='#fff7f2';ctx.fillRect(x0,32,w,1.3);ctx.fillRect(x0,h-27,w,1.1);
- inkText(ctx,'No. '+num,x0+w*.5,16,w*.76,20,'#ffffff',850);
+ inkText(ctx,'No. '+num,x0+w*.5,19,w*.76,20,'#ffffff',850);
  const title=grade==='완료'?'완료':grade+'상';if(compact){inkText(ctx,title,x0+w*.5,h*.54,w*.65,68,'#fffdf5',900)}else{inkText(ctx,title,x0+w*.28,h*.54,w*.4,56,'#fffdf5',900);inkText(ctx,'축하합니다!',x0+w*.71,h*.54,w*.44,23,'#fffdf5',850);inkText(ctx,'무료 가상 쿠지',x0+w*.5,h-13,w*.8,11,'#fffaf6',750)}
  ctx.globalAlpha=.68;ctx.fillStyle=ctx.createPattern(paperTexture(),'repeat');ctx.fillRect(x0,0,w,h);ctx.globalAlpha=1;ctx.restore()
 }
