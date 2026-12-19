@@ -97,7 +97,8 @@ main{padding:16px 14px 15px}.board-intro{margin:0 0 12px;gap:10px}.board-intro h
 .board-start:not(:disabled),.primary{background:var(--accent);color:#fff}.board-start:disabled{background:#fbf4fa;border-color:#f0e2ee;color:#987f96}.board-tip{color:#85758a}
 .art{background:linear-gradient(145deg,#fff1f7,#f3edff)}.last-card .art{background:linear-gradient(135deg,#fff5d9,#ffe4f1)}.grade{background:#684462}.sold{opacity:.82}.sheet{background:#fffdfd}.progress-track{background:#f6e8f2}.paper-stage{background:radial-gradient(ellipse at center,#fff 0,#f8f1fb 100%)}
 /* Ticket cards keep the same width:height ratio as the printed canvas. */
-.kuji-board .mini,.kuji-board .board-revealed{aspect-ratio:var(--ticket-ratio,1.3)}
+.kuji-board .mini,.kuji-board .board-revealed{aspect-ratio:1.35}
+@media(min-width:760px){.kuji-board .mini,.kuji-board .board-revealed{aspect-ratio:1.52}}
 .board-fullscreen .kuji-board .mini,.board-fullscreen .board-revealed{aspect-ratio:auto}
 </style></head>
 <body>
@@ -108,7 +109,8 @@ main{padding:16px 14px 15px}.board-intro{margin:0 0 12px;gap:10px}.board-intro h
 <script>
 'use strict';
 const $=s=>document.querySelector(s), e=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])), uid=()=>crypto.randomUUID?.()||Date.now()+'-'+Math.random().toString(36).slice(2);
-const KEY='kuji-room-v1', glyphs=['🐰','🧸','🎀','🔑','💌','🌷','⭐','🎁'], TICKET_RATIO=1.3;
+const KEY='kuji-room-v1', glyphs=['🐰','🧸','🎀','🔑','💌','🌷','⭐','🎁'], MOBILE_TICKET_RATIO=1.35, WIDE_TICKET_RATIO=1.52;
+function boardTicketRatio(){return window.innerWidth<760?MOBILE_TICKET_RATIO:WIDE_TICKET_RATIO}
 function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
 function makeDeck(prizes){return shuffle(prizes.flatMap(p=>Array.from({length:p.qty},()=>({id:uid(),prize:p.id}))))}
 function demo(){const prizes=[['A','폭신 토끼 인형',1,'🐰'],['B','미니 토끼 인형',2,'🧸'],['C','리본 파우치',3,'🎀'],['D','토끼 키링',5,'🔑'],['E','메시지 카드 세트',7,'💌'],['F','꽃 스티커 팩',12,'🌷']].map(([grade,name,qty,glyph])=>({id:uid(),grade,name,qty,glyph,image:''}));return {id:uid(),name:'토끼의 작은 선물',subtitle:'기분 좋은 행운을 한 장씩.',ticket:'BUNNY COLLECTION',accent:'#d34e83',light:'#fbe0ed',image:'',prizes,last:{enabled:true,name:'스페셜 토끼 선물 세트',image:'',glyph:'🎁'},deck:makeDeck(prizes)}}
@@ -126,9 +128,9 @@ function card(p,subtitle,grade=p.grade,extra=''){return '<article class="prize '
 function soundUI(){$('#sound').textContent=state.sound?'♪':'♪̸';$('#sound').setAttribute('aria-pressed',String(!!state.sound));$('#sound').classList.toggle('sound-off',!state.sound);$('#sound').setAttribute('aria-label',state.sound?'효과음 끄기':'효과음 켜기');$('#sound').title=state.sound?'효과음 켜짐':'효과음 꺼짐'}
 function render(){document.body.classList.toggle('board-fullscreen',fullBoard&&tab==='home');let t=theme();colors(t);soundUI();document.querySelectorAll('[data-tab]').forEach(b=>{b.classList.toggle('active',b.dataset.tab===tab);b.setAttribute('aria-current',b.dataset.tab===tab?'page':'false')});if(tab==='home')renderHome(t);else if(tab==='collection')renderCollection();else renderEdit();}
 let selectedIds=[],drawQty=1,fullBoard=false,boardResize=null;
-function fitBoard(){const board=$('.kuji-board');if(!fullBoard||!board)return;let n=board.children.length;if(!n)return;const cs=getComputedStyle(board),gap=parseFloat(cs.columnGap)||4,rowGap=parseFloat(cs.rowGap)||gap,w=Math.max(1,board.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));let h;const panel=board.closest('.board-panel');if(panel){const pcs=getComputedStyle(panel);let avail=panel.clientHeight-parseFloat(pcs.paddingTop)-parseFloat(pcs.paddingBottom),others=0,count=0;for(const ch of panel.children){if(ch===board)continue;const ccs=getComputedStyle(ch);if(ccs.display==='none')continue;others+=ch.getBoundingClientRect().height+parseFloat(ccs.marginTop)+parseFloat(ccs.marginBottom);count++}avail-=others+(parseFloat(pcs.rowGap)||6)*count;h=Math.max(1,avail-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth))}else h=Math.max(1,board.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));let best={cols:1,cell:0,row:0},exact={cols:1,cell:0,row:0};for(let cols=1;cols<=Math.min(n,Math.floor((w+gap)/22));cols++){let rows=Math.ceil(n/cols),cell=Math.min((w-gap*(cols-1))/cols,(h-rowGap*(rows-1))/rows*TICKET_RATIO);if(cell>best.cell){best={cols,cell,row:cell/TICKET_RATIO}}if(n%cols===0&&cell>exact.cell)exact={cols,cell,row:cell/TICKET_RATIO}}if(exact.cell>=best.cell*.76)best=exact;if(best.cell<31){let cols=Math.max(1,Math.min(n,Math.floor((w+gap)/(31+gap))));let cell=(w-gap*(cols-1))/cols;best={cols,cell,row:cell/TICKET_RATIO};board.classList.add('board-overflow')}else board.classList.remove('board-overflow');board.style.setProperty('--full-cols',best.cols);board.style.setProperty('--full-cell',Math.max(1,best.cell).toFixed(2)+'px');board.style.setProperty('--full-row',Math.max(1,best.row).toFixed(2)+'px')}
+function fitBoard(){const board=$('.kuji-board');if(!fullBoard||!board)return;let n=board.children.length;if(!n)return;const ratio=boardTicketRatio(),cs=getComputedStyle(board),gap=parseFloat(cs.columnGap)||4,rowGap=parseFloat(cs.rowGap)||gap,w=Math.max(1,board.clientWidth-parseFloat(cs.paddingLeft)-parseFloat(cs.paddingRight));let h;const panel=board.closest('.board-panel');if(panel){const pcs=getComputedStyle(panel);let avail=panel.clientHeight-parseFloat(pcs.paddingTop)-parseFloat(pcs.paddingBottom),others=0,count=0;for(const ch of panel.children){if(ch===board)continue;const ccs=getComputedStyle(ch);if(ccs.display==='none')continue;others+=ch.getBoundingClientRect().height+parseFloat(ccs.marginTop)+parseFloat(ccs.marginBottom);count++}avail-=others+(parseFloat(pcs.rowGap)||6)*count;h=Math.max(1,avail-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth))}else h=Math.max(1,board.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom));let best={cols:1,cell:0,row:0},exact={cols:1,cell:0,row:0};for(let cols=1;cols<=Math.min(n,Math.floor((w+gap)/22));cols++){let rows=Math.ceil(n/cols),cell=Math.min((w-gap*(cols-1))/cols,(h-rowGap*(rows-1))/rows*ratio);if(cell>best.cell){best={cols,cell,row:cell/ratio}}if(n%cols===0&&cell>exact.cell)exact={cols,cell,row:cell/ratio}}if(exact.cell>=best.cell*.76)best=exact;if(best.cell<31){let cols=Math.max(1,Math.min(n,Math.floor((w+gap)/(31+gap))));let cell=(w-gap*(cols-1))/cols;best={cols,cell,row:cell/ratio};board.classList.add('board-overflow')}else board.classList.remove('board-overflow');board.style.setProperty('--full-cols',best.cols);board.style.setProperty('--full-cell',Math.max(1,best.cell).toFixed(2)+'px');board.style.setProperty('--full-row',Math.max(1,best.row).toFixed(2)+'px')}
 function observeBoard(){if(boardResize){boardResize.disconnect();boardResize=null}if(fullBoard&&$('#app .kuji-board')){requestAnimationFrame(fitBoard);if(typeof ResizeObserver!=='undefined'){boardResize=new ResizeObserver(fitBoard);boardResize.observe($('#app .kuji-board'))}}}
-window.addEventListener('resize',fitBoard);window.visualViewport?.addEventListener('resize',fitBoard);
+window.addEventListener('resize',()=>{if(tab==='home'&&paintedRatio&&paintedRatio!==boardTicketRatio())paintBoardTickets(theme());fitBoard()});window.visualViewport?.addEventListener('resize',fitBoard);
 function ensureBoard(t){let n=total(t),live=new Set(t.deck.map(k=>k.id)),valid=Array.isArray(t.board)&&t.board.length===n&&t.board.filter(k=>k&&live.has(k)).length===live.size&&new Set(t.board.filter(Boolean)).size===live.size;if(!valid){t.board=t.deck.map(k=>k.id).concat(Array(Math.max(0,n-t.deck.length)).fill(null));t.boardResults={};save()}t.boardResults=t.boardResults||{};return t.board}
 function batchActive(){return !!state.pending||!!state.batch?.ids?.length}
 function boardSelection(t){let live=new Set(t.deck.map(k=>k.id));selectedIds=selectedIds.filter(id=>live.has(id));drawQty=Math.max(1,Math.min(t.deck.length||1,drawQty));selectedIds=selectedIds.slice(0,drawQty)}
@@ -187,16 +189,17 @@ function paperBase(ctx,t,front,w=340,h=213){
  ctx.strokeStyle='#79677735';ctx.lineWidth=.8;ctx.strokeRect(.4,.4,w-.8,h-.8);
 }
 function printPanel(ctx,t,num,front,arrow=true,W=340,H=213){
- const x=(W-286)/2,y=29,w=286,h=Math.max(155,H-58),k=h/155;ctx.save();notchPath(ctx,x,y,w,h);ctx.clip();
+ const x=(W-286)/2,y=29,w=286,h=Math.max(155,H-58),k=h/155,s=Math.min(k,1.05);ctx.save();notchPath(ctx,x,y,w,h);ctx.clip();
  if(front)paintFront(ctx,front,t.front?.fit||'contain',W,H);else{
  const g=ctx.createLinearGradient(x,y,x+w,y+h);g.addColorStop(0,'#fffefa');g.addColorStop(.55,'#fffafd');g.addColorStop(1,'#faf3f8');ctx.fillStyle=g;ctx.fillRect(x,y,w,h);
- const nx=x+w*.275,ny=y+h*.50,r=31*k;
- ctx.strokeStyle='#644555';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(nx,ny,r,0,Math.PI*2);ctx.stroke();inkText(ctx,num,nx,ny,r*1.70,29*k,'#443346',800);
- const label=t.ticket||'KUJI',isDefault=['BUNNY COLLECTION','MY LUCKY TICKET','KUJI ROOM','KUJI'].includes(label),lx=x+w*.64;
- if(isDefault){inkText(ctx,'KUJI',lx,y+h*.5,w*.47,55*k,t.accent,950)}
- else {let words=label.split(' '),mid=Math.ceil(words.length/2),rows=words.length>1?[words.slice(0,mid).join(' '),words.slice(mid).join(' ')]:[label];rows.forEach((l,i)=>inkText(ctx,l,lx,y+h*(rows.length===1?.5:.4+i*.22),w*.46,37*k,t.accent,850))}
+ // Panel is fixed at 286 wide while H grows with the board ratio, so the circle scale is capped and the label area is reserved after the circle.
+ const nx=x+w*.275,ny=y+h*.50,r=27*s;
+ ctx.strokeStyle='#644555';ctx.lineWidth=1.7;ctx.beginPath();ctx.arc(nx,ny,r,0,Math.PI*2);ctx.stroke();inkText(ctx,num,nx,ny,r*1.55,22*s,'#443346',800);
+ const label=t.ticket||'KUJI',isDefault=['BUNNY COLLECTION','MY LUCKY TICKET','KUJI ROOM','KUJI'].includes(label),labelLeft=nx+r+12,labelRight=x+w-28,lx=(labelLeft+labelRight)/2,labelMax=labelRight-labelLeft;
+ if(isDefault){inkText(ctx,'KUJI',lx,y+h*.5,labelMax,55*s,t.accent,950)}
+ else {let words=label.split(' '),mid=Math.ceil(words.length/2),rows=words.length>1?[words.slice(0,mid).join(' '),words.slice(mid).join(' ')]:[label];rows.forEach((l,i)=>inkText(ctx,l,lx,y+h*(rows.length===1?.5:.4+i*.22),labelMax,37*s,t.accent,850))}
  }
- if(arrow){ctx.fillStyle=t.accent;ctx.beginPath();ctx.moveTo(x+8*k,y+h*.44);ctx.lineTo(x+20*k,y+h*.5);ctx.lineTo(x+8*k,y+h*.56);ctx.fill()}
+ if(arrow){ctx.fillStyle=t.accent;ctx.beginPath();ctx.moveTo(x+8*s,y+h*.44);ctx.lineTo(x+20*s,y+h*.5);ctx.lineTo(x+8*s,y+h*.56);ctx.fill()}
  ctx.globalAlpha=front?.3:.65;ctx.fillStyle=ctx.createPattern(paperTexture(),'repeat');ctx.fillRect(x,y,w,h);ctx.restore();
  ctx.save();ctx.lineCap='round';ctx.lineJoin='round';notchPath(ctx,x,y,w,h,false,true);ctx.strokeStyle=front?'#ffffffb0':'#71616b';ctx.lineWidth=front?1.1:.85;ctx.stroke();ctx.restore();
  if(front){const kf=H/213;ctx.fillStyle='#fffdfaeb';ctx.fillRect(W-10-50*kf,H-6-14*kf,50*kf,14*kf);inkText(ctx,'No. '+num,W-10-25*kf,H-6-7*kf,44*kf,9*kf,'#443346',800)}
@@ -210,11 +213,11 @@ function printBack(ctx,t,grade,num,x0,w=286,h=155,compact=false){
  const title=grade==='완료'?'완료':grade+'상';if(compact){inkText(ctx,title,x0+w*.5,k<1.05?h*.54:h*.52,w*.65,68*Math.min(k,1.4),'#fffdf5',900)}else{inkText(ctx,title,x0+w*.28,h*.54,w*.4,56*k,'#fffdf5',900);inkText(ctx,'축하합니다!',x0+w*.71,h*.54,w*.44,23*k,'#fffdf5',850);inkText(ctx,'무료 가상 쿠지',x0+w*.5,h-13*k,w*.8,11*k,'#fffaf6',750)}
  ctx.globalAlpha=.68;ctx.fillStyle=ctx.createPattern(paperTexture(),'repeat');ctx.fillRect(x0,0,w,h);ctx.globalAlpha=1;ctx.restore()
 }
-let boardPrintObserver=null;
+let boardPrintObserver=null,paintedRatio=0;
 function paintBoardTickets(t){
  if(boardPrintObserver){boardPrintObserver.disconnect();boardPrintObserver=null}
- const canvases=[...document.querySelectorAll('.ticket-print')],front=frontBitmap(t);
- const paint=cv=>{if(!cv.isConnected)return;const cw=204,ch=Math.round(cw/TICKET_RATIO),s=cw/340,DH=ch/s;cv.width=cw;cv.height=ch;const ctx=cv.getContext('2d');ctx.scale(s,s);const num=cv.dataset.printNum,grade=cv.dataset.printGrade;
+ const canvases=[...document.querySelectorAll('.ticket-print')],front=frontBitmap(t),ratio=boardTicketRatio();paintedRatio=ratio;
+ const paint=cv=>{if(!cv.isConnected)return;const cw=204,ch=Math.round(cw/ratio),s=cw/340,DH=ch/s;cv.width=cw;cv.height=ch;const ctx=cv.getContext('2d');ctx.scale(s,s);const num=cv.dataset.printNum,grade=cv.dataset.printGrade;
  if(grade){const bx=9,by=10,bw=340-18,bh=DH-20;ctx.save();ctx.translate(bx,by);ctx.save();ctx.shadowBlur=3;ctx.shadowOffsetY=1.4;ctx.shadowColor='#3b24394d';notchPath(ctx,bw,0,-bw,bh,true);ctx.fillStyle='#fff';ctx.fill();ctx.restore();printBack(ctx,t,grade,num,0,bw,bh,true);ctx.restore()}
  else{paperBase(ctx,t,front,340,DH);printPanel(ctx,t,num,front,true,340,DH)}
  };
